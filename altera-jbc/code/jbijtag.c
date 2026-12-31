@@ -222,8 +222,6 @@ JBI_RETURN_TYPE jbi_set_dr_preamble
 /****************************************************************************/
 {
 	JBI_RETURN_TYPE status = JBIC_SUCCESS;
-
-#ifdef PRE_POST_AMBLE
 	unsigned int i;
 	unsigned int j;
 
@@ -284,7 +282,7 @@ JBI_RETURN_TYPE jbi_set_dr_preamble
 			}
 		}
 	}
-#endif
+
 	return (status);
 }
 
@@ -302,8 +300,6 @@ JBI_RETURN_TYPE jbi_set_ir_preamble
 /****************************************************************************/
 {
 	JBI_RETURN_TYPE status = JBIC_SUCCESS;
-
-#ifdef PRE_POST_AMBLE
 	unsigned int i;
 	unsigned int j;
 
@@ -364,7 +360,7 @@ JBI_RETURN_TYPE jbi_set_ir_preamble
 			}
 		}
 	}
-#endif
+
 	return (status);
 }
 
@@ -382,8 +378,6 @@ JBI_RETURN_TYPE jbi_set_dr_postamble
 /****************************************************************************/
 {
 	JBI_RETURN_TYPE status = JBIC_SUCCESS;
-
-#ifdef PRE_POST_AMBLE
 	unsigned int i;
 	unsigned int j;
 
@@ -444,7 +438,7 @@ JBI_RETURN_TYPE jbi_set_dr_postamble
 			}
 		}
 	}
-#endif
+
 	return (status);
 }
 
@@ -462,8 +456,6 @@ JBI_RETURN_TYPE jbi_set_ir_postamble
 /****************************************************************************/
 {
 	JBI_RETURN_TYPE status = JBIC_SUCCESS;
-
-#ifdef PRE_POST_AMBLE
 	unsigned int i;
 	unsigned int j;
 
@@ -524,7 +516,7 @@ JBI_RETURN_TYPE jbi_set_ir_postamble
 			}
 		}
 	}
-#endif
+
 	return (status);
 }
 
@@ -795,14 +787,10 @@ int jbi_jtag_drscan
 	int start_state,
 	int count,
 	unsigned char *tdi,
-	int tdi_index,
-	unsigned char *tdo,
-	int tdo_index
+	unsigned char *tdo
 )
 {
 	int i = 0;
-	int j = tdi_index;
-	int k = tdo_index;
 	int tdo_bit = 0;
 	int status = 1;
 
@@ -842,22 +830,20 @@ int jbi_jtag_drscan
 		/* loop in the SHIFT-DR state */
 		for (i = 0; i < count; i++)
 		{
-			j = i + tdi_index;
-			k = i + tdo_index;
 			tdo_bit = jbi_jtag_io(
 				(i == count - 1),
-				tdi[j >> 3] & (1 << (j & 7)),
+				tdi[i >> 3] & (1 << (i & 7)),
 				(tdo != NULL));
 
 			if (tdo != NULL)
 			{
 				if (tdo_bit)
 				{
-					tdo[k >> 3] |= (1 << (k & 7));
+					tdo[i >> 3] |= (1 << (i & 7));
 				}
 				else
 				{
-					tdo[k >> 3] &= ~(unsigned int) (1 << (k & 7));
+					tdo[i >> 3] &= ~(unsigned int) (1 << (i & 7));
 				}
 			}
 		}
@@ -873,14 +859,10 @@ int jbi_jtag_irscan
 	int start_state,
 	int count,
 	unsigned char *tdi,
-	int tdi_index,
-	unsigned char *tdo,
-	int tdo_index
+	unsigned char *tdo
 )
 {
 	int i = 0;
-	int j = tdi_index;
-	int k = tdo_index;
 	int tdo_bit = 0;
 	int status = 1;
 
@@ -923,22 +905,20 @@ int jbi_jtag_irscan
 		/* loop in the SHIFT-IR state */
 		for (i = 0; i < count; i++)
 		{
-			j = i + tdi_index;
-			k = i + tdo_index;
 			tdo_bit = jbi_jtag_io(
 				(i == count - 1),
-				tdi[j >> 3] & (1 << (j & 7)),
+				tdi[i >> 3] & (1 << (i & 7)),
 				(tdo != NULL));
 
 			if (tdo != NULL)
 			{
 				if (tdo_bit)
 				{
-					tdo[k >> 3] |= (1 << (k & 7));
+					tdo[i >> 3] |= (1 << (i & 7));
 				}
 				else
 				{
-					tdo[k >> 3] &= ~(unsigned int) (1 << (k & 7));
+					tdo[i >> 3] &= ~(unsigned int) (1 << (i & 7));
 				}
 			}
 		}
@@ -1007,9 +987,7 @@ JBI_RETURN_TYPE jbi_do_irscan
 {
 	int start_code = 0;
 	unsigned int alloc_chars = 0;
-#ifdef PRE_POST_AMBLE
 	unsigned int shift_count = jbi_ir_preamble + count + jbi_ir_postamble;
-#endif
 	JBI_RETURN_TYPE status = JBIC_SUCCESS;
 	JBIE_JTAG_STATE start_state = JBI_ILLEGAL_JTAG_STATE;
 
@@ -1059,7 +1037,6 @@ JBI_RETURN_TYPE jbi_do_irscan
 
 	if (status == JBIC_SUCCESS)
 	{
-#ifdef PRE_POST_AMBLE
 		if (jbi_workspace != NULL)
 		{
 			if (shift_count > JBIC_MAX_JTAG_IR_LENGTH)
@@ -1100,18 +1077,16 @@ JBI_RETURN_TYPE jbi_do_irscan
 			jbi_ir_postamble_data,
 			jbi_ir_postamble
 		);
-#endif
+
 		/*
 		*	Do the IRSCAN
 		*/
 		jbi_jtag_irscan
 		(
 			start_code,
-			count,
-			tdi_data,
-			start_index,
-			NULL,
-			0
+			shift_count,
+			jbi_ir_buffer,
+			NULL
 		);
 
 		/* jbi_jtag_irscan() always ends in IRPAUSE state */
@@ -1151,9 +1126,7 @@ JBI_RETURN_TYPE jbi_swap_ir
 {
 	int start_code = 0;
 	unsigned int alloc_chars = 0;
-#ifdef PRE_POST_AMBLE
 	unsigned int shift_count = jbi_ir_preamble + count + jbi_ir_postamble;
-#endif
 	JBI_RETURN_TYPE status = JBIC_SUCCESS;
 	JBIE_JTAG_STATE start_state = JBI_ILLEGAL_JTAG_STATE;
 
@@ -1203,7 +1176,6 @@ JBI_RETURN_TYPE jbi_swap_ir
 
 	if (status == JBIC_SUCCESS)
 	{
-#ifdef PRE_POST_AMBLE
 		if (jbi_workspace != NULL)
 		{
 			if (shift_count > JBIC_MAX_JTAG_IR_LENGTH)
@@ -1244,18 +1216,16 @@ JBI_RETURN_TYPE jbi_swap_ir
 			jbi_ir_postamble_data,
 			jbi_ir_postamble
 		);
-#endif
+
 		/*
 		*	Do the IRSCAN
 		*/
 		jbi_jtag_irscan
 		(
 			start_code,
-			count,
-			in_data,
-			in_index,
-			out_data,
-			out_index
+			shift_count,
+			jbi_ir_buffer,
+			jbi_ir_buffer
 		);
 
 		/* jbi_jtag_irscan() always ends in IRPAUSE state */
@@ -1270,7 +1240,6 @@ JBI_RETURN_TYPE jbi_swap_ir
 		}
 	}
 
-#ifdef PRE_POST_AMBLE
 	if (status == JBIC_SUCCESS)
 	{
 		/*
@@ -1285,7 +1254,7 @@ JBI_RETURN_TYPE jbi_swap_ir
 			count
 		);
 	}
-#endif
+
 	return (status);
 }
 
@@ -1308,9 +1277,7 @@ JBI_RETURN_TYPE jbi_do_drscan
 {
 	int start_code = 0;
 	unsigned int alloc_chars = 0;
-#ifdef PRE_POST_AMBLE
 	unsigned int shift_count = jbi_dr_preamble + count + jbi_dr_postamble;
-#endif
 	JBI_RETURN_TYPE status = JBIC_SUCCESS;
 	JBIE_JTAG_STATE start_state = JBI_ILLEGAL_JTAG_STATE;
 
@@ -1360,7 +1327,6 @@ JBI_RETURN_TYPE jbi_do_drscan
 
 	if (status == JBIC_SUCCESS)
 	{
-#ifdef PRE_POST_AMBLE
 		if (jbi_workspace != NULL)
 		{
 			if (shift_count > JBIC_MAX_JTAG_DR_LENGTH)
@@ -1401,18 +1367,16 @@ JBI_RETURN_TYPE jbi_do_drscan
 			jbi_dr_postamble_data,
 			jbi_dr_postamble
 		);
-#endif
+
 		/*
 		*	Do the DRSCAN
 		*/
 		jbi_jtag_drscan
 		(
 			start_code,
-			count,
-			tdi_data,
-			start_index,
-			NULL,
-			0
+			shift_count,
+			jbi_dr_buffer,
+			NULL
 		);
 
 		/* jbi_jtag_drscan() always ends in DRPAUSE state */
@@ -1451,9 +1415,7 @@ JBI_RETURN_TYPE jbi_swap_dr
 {
 	int start_code = 0;
 	unsigned int alloc_chars = 0;
-#ifdef PRE_POST_AMBLE
 	unsigned int shift_count = jbi_dr_preamble + count + jbi_dr_postamble;
-#endif
 	JBI_RETURN_TYPE status = JBIC_SUCCESS;
 	JBIE_JTAG_STATE start_state = JBI_ILLEGAL_JTAG_STATE;
 
@@ -1503,7 +1465,6 @@ JBI_RETURN_TYPE jbi_swap_dr
 
 	if (status == JBIC_SUCCESS)
 	{
-#ifdef PRE_POST_AMBLE
 		if (jbi_workspace != NULL)
 		{
 			if (shift_count > JBIC_MAX_JTAG_DR_LENGTH)
@@ -1544,18 +1505,16 @@ JBI_RETURN_TYPE jbi_swap_dr
 			jbi_dr_postamble_data,
 			jbi_dr_postamble
 		);
-#endif
+
 		/*
 		*	Do the DRSCAN
 		*/
 		jbi_jtag_drscan
 		(
 			start_code,
-			count,
-			in_data,
-			in_index,
-			out_data,
-			out_index
+			shift_count,
+			jbi_dr_buffer,
+			jbi_dr_buffer
 		);
 
 		/* jbi_jtag_drscan() always ends in DRPAUSE state */
@@ -1570,7 +1529,6 @@ JBI_RETURN_TYPE jbi_swap_dr
 		}
 	}
 
-#ifdef PRE_POST_AMBLE
 	if (status == JBIC_SUCCESS)
 	{
 		/*
@@ -1585,7 +1543,6 @@ JBI_RETURN_TYPE jbi_swap_dr
 			count
 		);
 	}
-#endif
 
 	return (status);
 }
