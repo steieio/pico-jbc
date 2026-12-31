@@ -2,8 +2,21 @@
 Altera JBC implementation for Raspberry Pi Pico boards
 
 This is currently working with Pico, Pico2 and CycloMod
-Merged .uf2 files are presently only working with RP2040 and RP2350
 
+## Notes about this port
+
+This port has been optimized for embedded applications to minimize memory usage.  The original Altera version supported pre and post ambles to allow for JTAG chains with more than one device.  The code would copy the preamble, payload and postamble to a buffer before performing the JTAG scan.  This requires a large block of memory to hold the FPGA image.  To eliminate the need for this large buffer, the code has been modified to use the payload directly from flash by eliminating preamble and postamble support which will limit the usage to single device JTAG chains.  
+
+Removing preamble/postamble support was the simplest fix based on the structure of the code.  The `jbi_jtag_drscan` and `jbi_jtag_irscan` functions could be modified to use each element in place to maintain preamble and postamble support without requiring the large buffer, but that remains a future feature to be implmented.
+
+## JBC Base Address
+
+The constant `JUF2_ADDRESS` is defined in `jbipico.h`
+This constant is the physical address where the code will look for the JBC header.  This is the value that must be passed as the base address `-b` to the UF2 conversion utilities `jbcuf2.py` or `jbc2u.py`
+
+For the Pico and Pico 2 platforms, the default is set to 0x10020000.  This provides sufficient space for the JBC player and provides as much space as possible for the JBC image.
+
+For CycloMod, the default is set to 0x10F00000.  The provides enough space for the 16k LE Cyclone 10LP JBC image and allows for more RP2350 code space. 
 
 ## Pico / Pico 2
 

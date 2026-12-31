@@ -221,9 +221,10 @@ JBI_RETURN_TYPE jbi_set_dr_preamble
 /*																			*/
 /****************************************************************************/
 {
+	JBI_RETURN_TYPE status = (count) ? JBIC_BAD_JTAG_CHAIN : JBIC_SUCCESS;
+#ifdef PRE_POST_AMBLE
 	JBI_RETURN_TYPE status = JBIC_SUCCESS;
 
-#ifdef PRE_POST_AMBLE
 	unsigned int i;
 	unsigned int j;
 
@@ -301,9 +302,10 @@ JBI_RETURN_TYPE jbi_set_ir_preamble
 /*																			*/
 /****************************************************************************/
 {
+	JBI_RETURN_TYPE status = (count) ? JBIC_BAD_JTAG_CHAIN : JBIC_SUCCESS;
+#ifdef PRE_POST_AMBLE
 	JBI_RETURN_TYPE status = JBIC_SUCCESS;
 
-#ifdef PRE_POST_AMBLE
 	unsigned int i;
 	unsigned int j;
 
@@ -381,9 +383,10 @@ JBI_RETURN_TYPE jbi_set_dr_postamble
 /*																			*/
 /****************************************************************************/
 {
+	JBI_RETURN_TYPE status = (count) ? JBIC_BAD_JTAG_CHAIN : JBIC_SUCCESS;
+#ifdef PRE_POST_AMBLE
 	JBI_RETURN_TYPE status = JBIC_SUCCESS;
 
-#ifdef PRE_POST_AMBLE
 	unsigned int i;
 	unsigned int j;
 
@@ -461,9 +464,10 @@ JBI_RETURN_TYPE jbi_set_ir_postamble
 /*																			*/
 /****************************************************************************/
 {
+	JBI_RETURN_TYPE status = (count) ? JBIC_BAD_JTAG_CHAIN : JBIC_SUCCESS;
+#ifdef PRE_POST_AMBLE
 	JBI_RETURN_TYPE status = JBIC_SUCCESS;
 
-#ifdef PRE_POST_AMBLE
 	unsigned int i;
 	unsigned int j;
 

@@ -63,6 +63,7 @@
 /* #define JAMC_PHASE_ERROR       22 */
 /* #define JAMC_SCOPE_ERROR       23 */
 #define JBIC_ACTION_NOT_FOUND  24
+#define JBIC_BAD_JTAG_CHAIN    25
 
 /****************************************************************************/
 /*																			*/
